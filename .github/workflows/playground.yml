@@ -1261,12 +1261,11 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-appimage:
-    if: ${{ (inputs.target || 'all') == 'all' }}
     name: Build appimage ${{ matrix.job.target }}
     needs:
     - build-rustdesk-linux
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact }}
+    if: ${{ inputs.upload-artifact && (inputs.target || 'all') == 'all' }}
     strategy:
       fail-fast: false
       matrix:
