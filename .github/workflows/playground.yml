@@ -6,6 +6,13 @@ name: Build RustDesk for rust.ljmam.com (latest upstream)
         type: boolean
         default: true
         description: Upload build artifacts
+      target:
+        type: choice
+        default: all
+        description: Build target scope
+        options:
+        - all
+        - windows
 permissions:
   contents: read
 env:
@@ -86,6 +93,12 @@ jobs:
       uses: KyleMayes/install-llvm-action@ebc0426251bc40c7cd31162802432c68818ab8f0
       with:
         version: ${{ env.LLVM_VERSION }}
+    - name: Ensure unzip is available for flutter-action
+      run: |
+        if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+          choco install unzip -y --no-progress
+        }
+        unzip -v
     - name: Install flutter
       id: flutter
       uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225
@@ -385,6 +398,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-for-macOS:
+    if: ${{ (inputs.target || 'all') == 'all' }}
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs:
@@ -634,6 +648,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-rustdesk-android:
+    if: ${{ (inputs.target || 'all') == 'all' }}
     needs:
     - generate-bridge
     name: build rustdesk android apk ${{ matrix.job.target }}
@@ -896,6 +911,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-rustdesk-linux:
+    if: ${{ (inputs.target || 'all') == 'all' }}
     needs:
     - generate-bridge
     name: build rustdesk linux ${{ matrix.job.target }}
@@ -1245,6 +1261,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-appimage:
+    if: ${{ (inputs.target || 'all') == 'all' }}
     name: Build appimage ${{ matrix.job.target }}
     needs:
     - build-rustdesk-linux
