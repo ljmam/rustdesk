@@ -99,20 +99,17 @@ pub fn update_controlling_session_count(count: usize) {
 
 #[allow(dead_code)]
 pub fn start_auto_update() {
-    let _sender = TX_MSG.lock().unwrap();
+    // Auto-update is intentionally disabled for this custom build.
 }
 
 #[allow(dead_code)]
 pub fn manually_check_update() -> ResultType<()> {
-    let sender = TX_MSG.lock().unwrap();
-    sender.send(UpdateMsg::CheckUpdate)?;
     Ok(())
 }
 
 #[allow(dead_code)]
 pub fn stop_auto_update() {
-    let sender = TX_MSG.lock().unwrap();
-    sender.send(UpdateMsg::Exit).unwrap_or_default();
+    // Auto-update is intentionally disabled for this custom build.
 }
 
 #[inline]
@@ -186,7 +183,14 @@ fn start_auto_update_check_(rx_msg: Receiver<UpdateMsg>) {
     }
 }
 
-fn check_update(manually: bool) -> ResultType<()> {
+#[allow(dead_code)]
+fn check_update(_manually: bool) -> ResultType<()> {
+    // Auto-update is intentionally disabled for this custom build.
+    Ok(())
+}
+
+#[allow(dead_code)]
+fn _check_update_disabled(manually: bool) -> ResultType<()> {
     // On macOS, auto-update is handled by check_update_as_root() in the service process.
     // The shared check_update() path is only used for manual update checks from the GUI.
     #[cfg(target_os = "macos")]
@@ -469,50 +473,21 @@ fn wait_for_failed_update_retry() {
 }
 
 /// Starts the background silent auto-update scheduler for macOS.
-/// Called from `start_os_service()` which runs as root via LaunchDaemon.
+/// Disabled for this custom build.
 #[cfg(target_os = "macos")]
 pub fn start_auto_update_macos() {
-    let spawn_result = std::thread::Builder::new()
-        .name("rustdesk-auto-update".to_owned())
-        .spawn(|| {
-            log::info!("[root-update] Auto-update scheduler thread started.");
-            std::thread::sleep(INITIAL_CHECK_DELAY);
-            wait_for_failed_update_retry();
-            let mut interval = DUR_ONE_DAY;
-            loop {
-                log::info!("[root-update] Running scheduled update check...");
-                let no_active_conns = has_no_active_conns_ipc();
-                if !no_active_conns {
-                    log::info!("[root-update] Active session in progress, retrying in 10 min.");
-                    interval = MIN_INTERVAL;
-                } else {
-                    match check_update_as_root() {
-                        Ok(update_started) => {
-                            if update_started {
-                                // The replacement script is detached and may fail
-                                // after this process returns. Always retry at the
-                                // failure interval until the new daemon replaces us.
-                                interval = RETRY_INTERVAL;
-                            } else {
-                                interval = DUR_ONE_DAY;
-                            }
-                        }
-                        Err(e) => {
-                            log::error!("[root-update] Update check failed: {}", e);
-                            interval = RETRY_INTERVAL;
-                        }
-                    }
-                }
-                std::thread::sleep(interval);
-            }
-        });
-    if let Err(err) = spawn_result {
-        log::error!("[root-update] Failed to start scheduler thread: {}", err);
-    }
+    // Auto-update is intentionally disabled for this custom build.
 }
 
 #[cfg(target_os = "macos")]
+#[allow(dead_code)]
 pub fn check_update_as_root() -> ResultType<bool> {
+    Ok(false)
+}
+
+#[cfg(target_os = "macos")]
+#[allow(dead_code)]
+fn _check_update_as_root_disabled() -> ResultType<bool> {
     let _update_lock = acquire_mac_update_lock()?;
     // Allow-auto-update setting
     if !config::Config::get_bool_option(keys::OPTION_ALLOW_AUTO_UPDATE) {
