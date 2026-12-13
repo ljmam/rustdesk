@@ -13,6 +13,7 @@ name: Build RustDesk for rust.ljmam.com (latest upstream)
         options:
         - all
         - windows
+        - non-windows
 permissions:
   contents: read
 env:
@@ -44,6 +45,7 @@ jobs:
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
   build-RustDeskTempTopMostWindow:
+    if: ${{ (inputs.target || 'all') == 'all' || inputs.target == 'windows' }}
     uses: ./.github/workflows/third-party-RustDeskTempTopMostWindow.yml
     strategy:
       fail-fast: false
@@ -58,6 +60,7 @@ jobs:
       platform: ${{ matrix.job.platform }}
       target_version: Windows10
   build-for-windows-flutter:
+    if: ${{ (inputs.target || 'all') == 'all' || inputs.target == 'windows' }}
     name: ${{ matrix.job.target }}
     needs:
     - build-RustDeskTempTopMostWindow
@@ -398,7 +401,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-for-macOS:
-    if: ${{ (inputs.target || 'all') == 'all' }}
+    if: ${{ (inputs.target || 'all') == 'all' || inputs.target == 'non-windows' }}
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs:
@@ -648,7 +651,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-rustdesk-android:
-    if: ${{ (inputs.target || 'all') == 'all' }}
+    if: ${{ (inputs.target || 'all') == 'all' || inputs.target == 'non-windows' }}
     needs:
     - generate-bridge
     name: build rustdesk android apk ${{ matrix.job.target }}
@@ -911,7 +914,7 @@ jobs:
         retention-days: 14
     timeout-minutes: 240
   build-rustdesk-linux:
-    if: ${{ (inputs.target || 'all') == 'all' }}
+    if: ${{ (inputs.target || 'all') == 'all' || inputs.target == 'non-windows' }}
     needs:
     - generate-bridge
     name: build rustdesk linux ${{ matrix.job.target }}
@@ -1265,7 +1268,7 @@ jobs:
     needs:
     - build-rustdesk-linux
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact && (inputs.target || 'all') == 'all' }}
+    if: ${{ inputs.upload-artifact && ((inputs.target || 'all') == 'all' || inputs.target == 'non-windows') }}
     strategy:
       fail-fast: false
       matrix:
